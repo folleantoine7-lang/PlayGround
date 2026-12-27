@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <title>CRYO OUTBREAK</title><link rel="icon" href="data:,">
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06090a;color:#eee;font-family:Arial,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}
+    #hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 2px 3px #000}#top{position:absolute;top:20px;left:22px;display:flex;gap:22px;font-weight:900;font-size:20px}#energy{color:#62f0c2}.stat{color:#ddd}.stat b{color:#fff}
+    #wave{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-family:Georgia,serif;font-size:22px;letter-spacing:3px;color:#e6e2d4}
+    #crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}#crosshair:before,#crosshair:after{content:"";position:absolute;background:#eaffff;box-shadow:0 0 4px #7ff}.cross:before{width:18px;height:2px;left:0;top:8px}.cross:after{width:2px;height:18px;left:8px;top:0}
+    #bottom{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:space-between;align-items:end}#weapon{font-size:15px;color:#aaa;text-transform:uppercase}#ammo{font-size:48px;font-weight:900;line-height:.9}#ammo small{font-size:18px;color:#aaa}
+    #bars{position:absolute;bottom:80px;left:22px;width:220px} .bar{height:10px;background:#242828;margin:5px 0;border:1px solid #4a4f4c}.fill{height:100%;background:#d4eee1;width:100%}#stamina .fill{background:#a6c7ff}
+    #overlay{position:absolute;inset:0;background:radial-gradient(circle,#0d1716aa 0,#020303 82%);display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:auto}#panel{max-width:520px;padding:38px}h1{font-family:Georgia,serif;font-size:54px;letter-spacing:8px;margin:0;color:#dce6dc;text-shadow:0 0 25px #527}.subtitle{color:#93aaa1;letter-spacing:5px;margin:12px 0 30px}.btn{border:1px solid #9cb8af;background:#1d2926;color:#fff;padding:14px 34px;font-weight:900;letter-spacing:2px;cursor:pointer;pointer-events:auto}.btn:hover{background:#30443f}
+    #shop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,calc(100% - 30px));background:#0b1110eF;border:1px solid #6e817a;padding:18px;display:none;pointer-events:auto}#shop h2{margin:0 0 12px;font-family:Georgia,serif;text-align:center}.weapons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.card{border:1px solid #3e4a46;padding:12px;background:#111816;cursor:pointer}.card:hover{border-color:#a8cabd}.card b{display:block;margin-bottom:6px}.card span{color:#75e2bc}.hidden{display:none!important}
+    #damage{position:absolute;inset:0;box-shadow:inset 0 0 100px #9d0000;opacity:0}#prompt{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);background:#090d0ce8;border:1px solid #66877c;padding8px 12px;font-size14px;display:none}
+    .touch{display:none;position:absolute}.touch button{width:66px;height:66px;border-radius:50%;border:1px solid #9ab; background:#9ab2aa22;color:#fff;font-size:22px}.mobile #stick{display:block;left:22px;bottom:28px}.mobile #fire{display:block;right:28px;bottom:38px}.mobile #shopTouch{display:block;right:108px;bottom:28px;width:58px;height:58px}.mobile #reloadTouch{display:block;right:108px;bottom:96px;width:58px;height:58px;font-size:12px}
+    @media(max-width:700px){#top{font-size:14px;gap:10px}.touch{display:block}.mobile #stick{display:block}.mobile #fire{display:block}.mobile #shopTouch{display:block}.mobile #reloadTouch{display:block}#bottom{bottom:16px}#bars{bottom:65px;width:150px}#ammo{font-size:38px}.weapons{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas><div id="damage"></div>
+  <div id="hud"><div id="top"><div id="energy">⚡ <b>500</b></div><div class="stat">POINTS <b id="points">0</b></div></div><div id="wave">VAGUE 1</div><div id="crosshair" class="cross"></div>
+    <div id="bars"><div class="bar"><div class="fill" id="hp"></div></div><div class="bar" id="stamina"><div class="fill"></div></div></div>
+    <div id="bottom"><div id="weapon">Pistolet M1942</div><div id="ammo">12 <small>/ 72</small></div></div><div id="prompt"></div>
+  </div>
+  <div id="overlay"><div id="panel"><h1>CRYO</h1><div class="subtitle">OUTBREAK • 1962</div><p>Une base de recherche glacée est tombée.<br>Survivez. Équipez-vous. Énergie en retour.</p><button class="btn" id="start">ENTRER</button></div></div>
+  <div id="shop"><h2>ARMURERIE</h2><div class="weapons">
+    <div class="card" data-gun="Smg K-9" data-price="800" data-dmg="24" data-ammo="30"><b>SMG K-9</b><span>⚡ 800</span><p>Cadence rapide</p></div>
+    <div class="card" data-gun="Fusil M1" data-price="1400" data-dmg="55" data-ammo="8"><b>FUSIL M1</b><span>⚡ 1400</span><p>Grosses dégâts</p></div>
+    <div class="card" data-gun="Laser N7" data-price="2200" data-dmg="38" data-ammo="25"><b>LASER N7</b><span>⚡ 2200</span><p>Précision & portée</p></div>
+  </div></div>
+  <div id="stick" class="touch"><button>●</button></div><button id="fire" class="touch">FIRE</button><button id="shopTouch" class="touch">$</button><button id="reloadTouch" class="touch">RCH</button>
+<script>
+(()=>{'use strict';
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H,game=false,paused=false,last=0;
+const state={energy:500,points:0,wave:1,health:100,stamina:100,gun:'Pistolet M1942',dmg:34,ammo:12,mag:12,reserve:72,reload:false};
+let player={x:0,y:0,a:0};let zombies=[],bullets=[],particles=[],keys={},shop=false,mouseDown=false;
+const walls=[[-520,-520,1040,35],[-520,485,1040,35],[-520,-520,35,1040],[485,-520,35,1040],[-280,-220,180,30],[100,-220,250,30],[-300,110,30,250],[270,110,30,250],[-90,-40,180,30]];
+function resize(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;c.style.width=innerWidth+'px';c.style.height=innerHeight+'px'}addEventListener('resize',resize);resize();
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function spawnWave(){let n=5+state.wave*2;for(let i=0;i<n;i++){let edge=Math.random()*4,z={x:0,y:0,hp:50+state.wave*14,speed:22+state.wave*3,hit:0};if(edge<1){z.x=-450;z.y=(Math.random()-.5)*700}else if(edge<2){z.x=450;z.y=(Math.random()-.5)*700}else if(edge<3){z.x=(Math.random()-.5)*800;z.y=-450}else{z.x=(Math.random()-.5)*800;z.y=450}zombies.push(z)}}
+spawnWave();
+function update(dt){if(!game||paused)return;let sp=(keys.Shift&&state.stamina>2?150:95),dx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),dy=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);if(dx||dy){let l=Math.hypot(dx,dy);dx/=l;dy/=l;let nx=player.x+(Math.cos(player.a)*dx-Math.sin(player.a)*dy)*sp*dt,ny=player.y+(Math.sin(player.a)*dx+Math.cos(player.a)*dy)*sp*dt;if(!hitWall(nx,player.y))player.x=nx;if(!hitWall(player.x,ny))player.y=ny}if(keys.Shift&&Math.hypot(dx,dy)){state.stamina=Math.max(0,state.stamina-30*dt)}else state.stamina=Math.min(100,state.stamina+18*dt);
+ if(mouseDown)shoot();for(let i=zombies.length-1;i>=0;i--){let z=zombies[i],ang=Math.atan2(player.y-z.y,player.x-z.x),d=Math.hypot(player.x-z.x,player.y-z.y);if(d>28){z.x+=Math.cos(ang)*z.speed*dt;z.y+=Math.sin(ang)*z.speed*dt}else if(!z.hit){state.health-=8*dt;z.hit=.35}else z.hit=Math.max(0,z.hit-dt);z.hit=Math.max(0,z.hit-dt);if(state.health<=0)end()}for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];b.x+=b.dx*b.speed*dt;b.y+=b.dy*b.speed*dt;b.life-=dt;if(b.life<0){bullets.splice(i,1);continue}for(let j=zombies.length-1;j>=0;j--){let z=zombies[j];if(Math.hypot(b.x-z.x,b.y-z.y)<25){z.hp-=b.dmg;for(let p=0;p<5;p++)particles.push({x:z.x,y:z.y,vx:(Math.random()-0.5)*80,vy:(Math.random()-0.5)*80,t:.35});bullets.splice(i,1);if(z.hp<=0){zombies.splice(j,1);state.energy+=70+(state.wave*5);state.points+=60+state.wave*10}break}}}for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt;if(p.t<0)particles.splice(i,1)}if(zombies.length===0){state.wave++;state.energy+=250;spawnWave();}
+ document.getElementById('hp').style.width=state.health+'%';document.querySelector('#stamina .fill').style.width=state.stamina+'%';document.getElementById('damage').style.opacity=Math.max(0,(state.health<35)?.5:0);document.getElementById('energy').innerHTML='⚡ <b>'+state.energy+'</b>';document.getElementById('points').textContent=state.points;document.getElementById('wave').textContent='VAGUE '+state.wave;document.getElementById('ammo').innerHTML=state.ammo+' <small>/ '+state.reserve+'</small>'}
+function hitWall(px,py){for(let w of walls)if(px>w[0]-15&&px<w[0]+w[2]+15&&py>w[1]-15&&py<w[1]+w[3]+15)return true;return false}
+function shoot(){if(state.ammo<=0||state.reload)return;if(state.ammo===state.mag&&Date.now()-shoot.last<100)return;shoot.last=Date.now();state.ammo--;let spread=(Math.random-.5)*.012,a=player.a+spread;bullets.push({x:player.x,y:player.y,dx:Math.cos(a),dy:Math.sin(a),speed:800,dmg:state.dmg,life:.9})}
+function reload(){if(state.reload||state.ammo===state.mag||state.reserve<=0)return;state.reload=true;setTimeout(()=>{let n=Math.min(state.mag-state.ammo,state.reserve);state.ammo+=n;state.reserve-=n;state.reload=false},1200)}
+function project(wx,wy){let dx=wx-player.x,dy=wy-player.y,cs=Math.cos(-player.a),sn=Math.sin(-player.a),rx=dx*cs-dy*sn,ry=dx*sn+dy*cs;return {x:W/2+rx*(H/500),y:H*.58+ry*(H/500)-H*.05,depth:Math.hypot(rx,ry)}}
+function draw(){x.fillStyle='#090e0e';x.fillRect(0,0,W,H);let sky=x.createLinearGradient(0,0,0,H*.55);sky.addColorStop(0,'#181f20');sky.addColorStop(1,'#7b8580');x.fillStyle=sky;x.fillRect(0,0,W,H*.58);let floor=x.createLinearGradient(0,H*.58,0,H);floor.addColorStop(0,'#303735');floor.addColorStop(1,'#101313');x.fillStyle=floor;x.fillRect(0,H*.58,W,H*.42);
+ x.save();x.translate(W/2,H*.58);x.rotate(player.a);let grid=45;for(let i=-600;i<700;i+=grid){x.strokeStyle='rgba(180,200,190,.06)';x.beginPath();x.moveTo(i,300);x.lineTo(i,-1300);x.stroke()}x.restore();
+ let objs=[];for(let w of walls)objs.push({type:'wall',x:w[0]+w[2]/2,y:w[1]+w[3]/2,w:w[2],h:w[3]});for(let z of zombies)objs.push({type:'z',z:z});objs.sort((a,b)=>{let da=a.type==='wall'?Math.abs(Math.hypot(a.x-player.x,a.y-player.y)):Math.abs(Math.hypot(a.z.x-player.x,a.z.y-player.y));let db=b.type==='wall'?Math.abs(Math.hypot(b.x-player.x,b.y-player.y)):Math.abs(Math.hypot(b.z.x-player.x,b.z.y-player.y));return db-da});
+  for(let o of objs){
+   if(o.type==='wall'){
+    let p=project(o.x,o.y),d=p.depth,s=Math.max(5,1800/d);
+    if(p.x>-W&&p.x<W*2){x.fillStyle='#59605d';x.fillRect(p.x-s/2,p.y-s*.15,s,s*.3);x.fillStyle='#252d2b';x.fillRect(p.x-s/2,p.y-s*.15,s,Math.max(3,s*.08))}
+   }else{
+    let z=o.z,p=project(z.x,z.y),d=p.depth,s=Math.max(8,2200/d);
+    if(p.x>-100&&p.x<W+100&&d<900){
+     x.save();x.translate(p.x,p.y);x.fillStyle='#1d2421';x.fillRect(-s*.18,-s*.85,s*.36,s*.55);
+     x.fillStyle='#4a6d45';x.beginPath();x.arc(0,-s*.95,s*.22,0,Math.PI*2);x.fill();
+     x.fillStyle='#b02014';x.fillRect(-s*.1,-s*.98,s*.055,s*.055);x.fillRect(s*.045,-s*.98,s*.055,s*.055);x.restore();
+    }
+   }
+  }
+ for(let p of particles){let q=project(p.x,p.y);x.fillStyle='#9d2018';x.fillRect(q.x,q.y,4,4)}
+ // weapon
+ x.save();x.translate(W*.62,H*.82);x.rotate(-.08);x.fillStyle='#171d1c';x.fillRect(-W*.09,-H*.05,W*.22,H*.13);x.fillStyle='#3a4642';x.fillRect(-W*.06,-H*.02,W*.17,H*.045);x.fillStyle='#79827e';x.fillRect(W*.04,-H*.018,W*.09,H*.025);x.restore();
+ requestAnimationFrame(loop)}
+function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt);draw()}loop(0);
+function end(){game=false;document.getElementById('panel').innerHTML='<h1>ÉCRASÉ</h1><div class="subtitle">VAGUE '+state.wave+'</div><button class="btn" id="again">RECOMMENCER</button>';document.getElementById('overlay').classList.remove('hidden');document.getElementById('again').onclick=()=>location.reload()}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='r')reload();if(e.key.toLowerCase()==='e'){if(!shopToggle()) toggleShop()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('mousedown',()=>{mouseDown=true});addEventListener('mouseup',()=>mouseDown=false);addEventListener('mousemove',e=>{if(game&&!shop&&!paused)player.a+=e.movementX*.002});addEventListener('click',()=>{if(game&&!shop&&document.pointerLockElement==null&&innerWidth>700)c.requestPointerLock&&c.requestPointerLock()});
+function shopToggle(){return Math.hypot(player.x-0,player.y-0)<999}
+function toggleShop(){shop=!shop;document.getElementById('shop').style.display=shop?'block':'none';paused=shop;if(shop&&document.exitPointerLock)document.exitPointerLock()}
+document.querySelectorAll('.card').forEach(card=>card.onclick=()=>{let price=+card.dataset.price;if(state.energy>=price){state.energy-=price;state.gun=card.dataset.gun;state.dmg=+card.dataset.dmg;state.mag=+card.dataset.ammo;state.ammo=state.mag;state.reserve+=120;document.getElementById('weapon').textContent=state.gun;toggleShop()}else card.style.borderColor='#b22'});
+document.getElementById('start').onclick=()=>{game=true;document.getElementById('overlay').classList.add('hidden');if(innerWidth>700)c.requestPointerLock&&c.requestPointerLock()};
+// touch
+if(/Android|iPhone|iPad/i.test(navigator.userAgent))document.body.classList.add('mobile');let joyX=0,joyY=0,joy=false;const stick=document.getElementById('stick');stick.addEventListener('touchstart',e=>joy=true);stick.addEventListener('touchmove',e=>{joy=true;let r=stick.getBoundingRect?.()||stick.getBoundingClientRect(),t=e.touches[0];joyX=(t.clientX-(r.left+r.width/2))/35;joyY=(t.clientY-(r.top+r.height/2))/35});stick.addEventListener('touchend',()=>{joy=false;joyX=joyY=0});
+function touchUpdate(){if(game&&!shop){if(joy){keys.w=joyY<-0.3;keys.s=joyY>0.3;keys.a=joyX<-0.3;keys.d=joyX>0.3}}requestAnimationFrame(touchUpdate)}touchUpdate();document.getElementById('fire').addEventListener('touchstart',()=>mouseDown=true);document.getElementById('fire').addEventListener('touchend',()=>mouseDown=false);document.getElementById('shopTouch').onclick=toggleShop;document.getElementById('reloadTouch').onclick=reload;
+let lx=0;document.body.addEventListener('touchmove',e=>{if(e.touches.length&&game&&!joy){let t=e.touches[0];if(lx)player.a+=(t.clientX-lx)*.004;lx=t.clientX}});document.body.addEventListener('touchend',()=>lx=0);
+})();
+</script></body></html>
